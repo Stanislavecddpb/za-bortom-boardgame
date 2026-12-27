@@ -1,0 +1,9 @@
+node_modules/
+dist/
+packages/*/dist/
+/data/
+packages/server/data/
+shots/
+*.log
+.DS_Store
+Thumbs.db
