@@ -85,9 +85,6 @@ function NavCardFace({ card, size }: { card: NavigationCard; size: 'sm' | 'md' |
           </div>
         </div>
       </div>
-      {size === 'lg' && card.seagull !== 0 && (
-        <div className="nav-bottom-title">{card.title}</div>
-      )}
     </>
   );
 }
