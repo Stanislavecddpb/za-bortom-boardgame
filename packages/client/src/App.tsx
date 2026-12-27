@@ -48,7 +48,7 @@ export function App() {
     return <OnlineRoom matchId={parsed.matchId} watch={Boolean(parsed.watch)} onNavigate={navigate} />;
   }
   if (parsed.route === 'local') {
-    return <LocalGame query={parsed.query} onNavigate={navigate} />;
+    return <LocalGame query={parsed.query} />;
   }
   return <Home onNavigate={navigate} />;
 }

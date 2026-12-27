@@ -39,10 +39,8 @@ function createFreshLocal(numPlayers: number, mode: 'bots' | 'hotseat', autoplay
 
 export function LocalGame({
   query,
-  onNavigate,
 }: {
   query: URLSearchParams;
-  onNavigate: (hash: string) => void;
 }) {
   const numPlayersParam = Math.min(6, Math.max(4, Number(query.get('n')) || 5));
   const modeParam: 'bots' | 'hotseat' = query.get('mode') === 'hotseat' ? 'hotseat' : 'bots';
@@ -205,15 +203,6 @@ export function LocalGame({
               : 'За одним экраном'
         }
       />
-
-      {/* Quick Back-to-Home floating button in local mode */}
-      <button
-        className="btn small ghost local-home-btn back-home"
-        onClick={() => onNavigate('#/')}
-        title="Вернуться на главную"
-      >
-        ← Меню
-      </button>
 
       {/* Hotseat Privacy Curtain */}
       {curtainFor !== null && session.state.players[curtainFor] && (

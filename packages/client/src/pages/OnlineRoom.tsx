@@ -196,11 +196,7 @@ export function OnlineRoom({
     <div className="lobby-page">
       <div className="lobby-wrap">
         <div className="lobby-top-bar">
-          <button className="btn small ghost back-home" onClick={() => onNavigate('#/')}>
-            ← На главную
-          </button>
-          <h1>За бортом! — Комната</h1>
-          <span className="lobby-code">Код: {matchId}</span>
+          <h1>За бортом! — Сбор за столом</h1>
         </div>
 
         <div className="parchment-card lobby-card">

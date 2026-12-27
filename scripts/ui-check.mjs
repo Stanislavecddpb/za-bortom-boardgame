@@ -69,7 +69,7 @@ try {
     page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
     page.on('response', (r) => { if (r.status() >= 400) errs.push(`${r.status()} ${r.url()}`); });
     await page.goto(`${BASE}/#/`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('.home-hero');
+    await page.waitForSelector('.page-head');
     await page.screenshot({ path: join(shotsDir, 'home.png') });
     check('Главная страница без ошибок и 404', errs.length === 0, errs.join(' | '));
     await ctx.close();
