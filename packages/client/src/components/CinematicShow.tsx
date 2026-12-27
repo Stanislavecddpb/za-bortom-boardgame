@@ -46,10 +46,12 @@ const DURATION_MS: Record<string, number> = {
 export function CinematicShow({
   view,
   onFocusPlayers,
+  onActiveChange,
   onLandHoFinished,
 }: {
   view: ClientView;
   onFocusPlayers?: (ids: string[]) => void;
+  onActiveChange?: (active: boolean) => void;
   onLandHoFinished?: () => void;
 }) {
   const seenSeq = useRef<number | null>(null);
@@ -80,6 +82,11 @@ export function CinematicShow({
       setToast({ seq: lastToast.seq, text: lastToast.text });
     }
   }, [view.events]);
+
+  // Notify parent whenever a major cinematic is active or queued so modals don't bleed through behind it!
+  useEffect(() => {
+    onActiveChange?.(Boolean(active || queue.length > 0));
+  }, [active, queue.length, onActiveChange]);
 
   // Auto-dismiss rival toast
   useEffect(() => {
@@ -181,7 +188,7 @@ export function CinematicShow({
                 </div>
                 <div className="cine-body">
                   <div className="cine-kicker">
-                    🧭 Вечер дня {active.day} · {active.fateRuled ? 'Правит судьба!' : `Выбор ${playerLabel(view, active.navigatorId)}`}
+                    🧭 Вечер дня {active.day} · {active.fateRuled ? 'Правит судьба!' : `Выбор: ${playerLabel(view, active.navigatorId)}`}
                   </div>
                   <h2>{active.card.title}</h2>
 

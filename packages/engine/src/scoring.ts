@@ -60,12 +60,16 @@ export function computeResult(state: GameState): GameResult {
     const isPsychopath = p.enemy === p.character;
     const details: string[] = [];
 
+    const aliveWord = charDef.pronoun === 'она' ? 'выжила' : 'выжил';
+    const deadWord = charDef.pronoun === 'она' ? 'Погибла' : 'Погиб';
+    const drownedWord = charDef.pronoun === 'она' ? 'Утонула' : 'Утонул';
+
     // 1. Own survival
     let survivalPoints = 0;
     if (alive) {
       if (isNarcissist && isPsychopath) {
         survivalPoints = charDef.survivalBonus;
-        details.push(`Нарцисс и психопат (выжил): +${survivalPoints}`);
+        details.push(`Нарцисс и психопат (${aliveWord}): +${survivalPoints}`);
       } else if (isNarcissist) {
         survivalPoints = charDef.survivalBonus * 2;
         details.push(`Нарцисс (двойной бонус за выживание): +${survivalPoints}`);
@@ -74,10 +78,10 @@ export function computeResult(state: GameState): GameResult {
         details.push('Психопат (нет бонуса за собственное выживание): 0');
       } else {
         survivalPoints = charDef.survivalBonus;
-        details.push(`Выжил (${charDef.name}): +${survivalPoints}`);
+        details.push(`${charDef.name} (${aliveWord}): +${survivalPoints}`);
       }
     } else {
-      details.push(p.inBoat ? 'Погиб в лодке: 0 за выживание' : 'Утонул за бортом: 0 за выживание');
+      details.push(p.inBoat ? `${deadWord} в лодке: 0 за выживание` : `${drownedWord} за бортом: 0 за выживание`);
     }
 
     // 2. Best Friend
@@ -85,11 +89,13 @@ export function computeResult(state: GameState): GameResult {
     if (!isNarcissist) {
       const friendPlayer = findPlayerByCharacter(state, p.friend);
       const friendDef = CHARACTERS[p.friend];
+      const fAlive = friendDef.pronoun === 'она' ? 'выжила' : 'выжил';
+      const fDead = friendDef.pronoun === 'она' ? 'погибла' : 'погиб';
       if (friendPlayer && friendPlayer.status !== 'dead') {
         friendPoints = friendDef.survivalBonus;
-        details.push(`Лучший друг (${friendDef.name}) выжил: +${friendPoints}`);
+        details.push(`Лучший друг (${friendDef.name}) ${fAlive}: +${friendPoints}`);
       } else {
-        details.push(`Лучший друг (${friendDef.name}) погиб: 0`);
+        details.push(`Лучший друг (${friendDef.name}) ${fDead}: 0`);
       }
     }
 
@@ -113,11 +119,13 @@ export function computeResult(state: GameState): GameResult {
     } else {
       const enemyPlayer = findPlayerByCharacter(state, p.enemy);
       const enemyDef = CHARACTERS[p.enemy];
+      const eAlive = enemyDef.pronoun === 'она' ? 'выжила' : 'выжил';
+      const eDead = enemyDef.pronoun === 'она' ? 'погибла' : 'погиб';
       if (enemyPlayer && enemyPlayer.status === 'dead') {
         enemyPoints = enemyDef.strength;
-        details.push(`Заклятый враг (${enemyDef.name}) погиб: +${enemyPoints}`);
+        details.push(`Заклятый враг (${enemyDef.name}) ${eDead}: +${enemyPoints}`);
       } else {
-        details.push(`Заклятый враг (${enemyDef.name}) выжил: 0`);
+        details.push(`Заклятый враг (${enemyDef.name}) ${eAlive}: 0`);
       }
     }
 

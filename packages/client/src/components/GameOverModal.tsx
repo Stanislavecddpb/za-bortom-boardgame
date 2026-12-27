@@ -1,5 +1,6 @@
 import { CHARACTERS, type ClientView } from '@zb/engine';
 import { enemyCardImg, friendCardImg, portraitImg } from '../assets';
+import { ZoomImg } from './ZoomImg';
 
 export function GameOverModal({
   view,
@@ -61,7 +62,18 @@ export function GameOverModal({
                             {b.name}
                           </b>
                           <div className="score-char-sub" style={{ color: ch.color }}>
-                            {ch.name} · {b.alive ? 'выжил' : b.inBoat ? 'погиб в лодке' : 'утонул'}
+                            {ch.name} ·{' '}
+                            {b.alive
+                              ? ch.pronoun === 'она'
+                                ? 'выжила'
+                                : 'выжил'
+                              : b.inBoat
+                                ? ch.pronoun === 'она'
+                                  ? 'погибла в лодке'
+                                  : 'погиб в лодке'
+                                : ch.pronoun === 'она'
+                                  ? 'утонула'
+                                  : 'утонул'}
                           </div>
                           {(b.isNarcissist || b.isPsychopath) && (
                             <div className="score-tags">
@@ -79,8 +91,22 @@ export function GameOverModal({
                     </td>
                     <td>
                       <div className="score-secrets">
-                        <img src={friendCardImg(b.friend)} alt={`Друг: ${CHARACTERS[b.friend].name}`} title={`Лучший друг: ${CHARACTERS[b.friend].name}`} />
-                        <img src={enemyCardImg(b.enemy)} alt={`Враг: ${CHARACTERS[b.enemy].name}`} title={`Заклятый враг: ${CHARACTERS[b.enemy].name}`} />
+                        <ZoomImg
+                          src={friendCardImg(b.friend)}
+                          alt={`Друг: ${CHARACTERS[b.friend].name}`}
+                          caption={{
+                            title: `Лучший друг: ${CHARACTERS[b.friend].name}`,
+                            subtitle: b.isNarcissist ? 'Нарцисс (×2 за выживание)' : `+${CHARACTERS[b.friend].survivalBonus} если выжил`,
+                          }}
+                        />
+                        <ZoomImg
+                          src={enemyCardImg(b.enemy)}
+                          alt={`Враг: ${CHARACTERS[b.enemy].name}`}
+                          caption={{
+                            title: `Заклятый враг: ${CHARACTERS[b.enemy].name}`,
+                            subtitle: b.isPsychopath ? 'Психопат (+3 за каждого мёртвого в лодке)' : `+${CHARACTERS[b.enemy].strength} если погиб`,
+                          }}
+                        />
                       </div>
                     </td>
                     <td>{b.survivalPoints}</td>

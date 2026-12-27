@@ -110,8 +110,8 @@ function drownPlayer(state: GameState, pid: string, cause: 'drowned' | 'sharks')
   pushLog(
     state,
     cause === 'sharks'
-      ? `🦈 ${labelOf(state, pid)} растерзан акулами и уходит на дно вместе со всеми вещами!`
-      : `🌊 ${labelOf(state, pid)} тонет за бортом вместе со всеми своими припасами!`,
+      ? `🦈 Акулы нападают на ${labelOf(state, pid)} — персонаж уходит на дно вместе со всеми вещами!`
+      : `🌊 ${labelOf(state, pid)} тонет за бортом вместе со всеми припасами!`,
   );
   pushEvent(state, { kind: 'death', playerId: pid, character: p.character, cause });
 }
@@ -240,7 +240,7 @@ function startEveningPick(state: GameState): void {
         canOpenCompass: false,
         fateRuled: false,
       };
-      pushLog(state, `День ${state.day} — Вечер. Гребцы не оставили карт, но Компас позволяет ${labelOf(state, navigatorId)} выбрать из 2 верхних карт навигации!`);
+      pushLog(state, `День ${state.day} — Вечер. Гребцы не оставили карт, но Компас даёт игроку ${labelOf(state, navigatorId)} выбор из 2 верхних карт навигации!`);
       return;
     }
     if (hasClosedCompass && state.navigationDeck.length >= 2) {
@@ -271,7 +271,7 @@ function startEveningPick(state: GameState): void {
   if (hasOpenCompass && state.navigationDeck.length > 0) {
     candidates.push(state.navigationDeck.shift()!);
     compassBonusAdded = true;
-    pushLog(state, `🧭 Компас на корме добавляет ${labelOf(state, navigatorId)} дополнительную карту навигации!`);
+    pushLog(state, `🧭 Компас на корме добавляет игроку ${labelOf(state, navigatorId)} дополнительную карту навигации!`);
   }
 
   if (candidates.length === 1 && !hasClosedCompass) {
@@ -342,7 +342,7 @@ function revealNavigationCard(
   for (const vid of victims) {
     if (state.players[vid].open.some((c) => c.kind === 'lifebuoy')) {
       savedByLifebuoy.push(vid);
-      pushLog(state, `🛟 Спасательный круг спасает ${labelOf(state, vid)} от падения за борт!`);
+      pushLog(state, `🛟 Спасательный круг спасает от падения за борт: ${labelOf(state, vid)}!`);
     }
   }
 
@@ -428,7 +428,7 @@ function resolveOverboardSplash(state: GameState): void {
       const lostNames = p.open.map((c) => c.name).join(', ');
       state.provisionsDiscard.push(...p.open);
       p.open = [];
-      pushLog(state, `🌊 Открытые припасы ${labelOf(state, vid)} смыло за борт: ${lostNames}.`);
+      pushLog(state, `🌊 Открытые припасы игрока ${labelOf(state, vid)} смыло за борт: ${lostNames}.`);
     }
 
     if (p.status !== 'conscious') {
@@ -516,7 +516,7 @@ function applySharkBite(state: GameState, throwerId: string | null): void {
       drownPlayer(state, vid, 'sharks');
       drownedIds.push(vid);
     } else {
-      pushLog(state, `🦈 Акулы кусают ${labelOf(state, vid)} в воде! Ранений: ${p.wounds}/${strength}.`);
+      pushLog(state, `🦈 Акулы кусают в воде: ${labelOf(state, vid)}! Ранений: ${p.wounds}/${strength}.`);
     }
   }
 
@@ -652,7 +652,7 @@ function executePeacefulOrWonIntent(
       state.boatOrder[ia] = targetId;
       state.boatOrder[it] = actorId;
     }
-    return `${labelOf(state, actorId)} меняется местами с ${labelOf(state, targetId)}.`;
+    return `${labelOf(state, actorId)} и ${labelOf(state, targetId)} меняются местами.`;
   }
 
   // Rob!
@@ -661,7 +661,7 @@ function executePeacefulOrWonIntent(
     if (idx >= 0) {
       const [stolen] = target.open.splice(idx, 1);
       actor.hand.push(stolen);
-      return `${labelOf(state, actorId)} забирает открытую карту «${stolen.name}» у ${labelOf(state, targetId)}.`;
+      return `${labelOf(state, actorId)} забирает открытую карту «${stolen.name}» (цель: ${labelOf(state, targetId)}).`;
     }
   }
   if (robClosed && target.hand.length > 0) {
@@ -669,7 +669,7 @@ function executePeacefulOrWonIntent(
     state.rngState = nextRng;
     const [stolen] = target.hand.splice(pickIdx, 1);
     actor.hand.push(stolen);
-    return `${labelOf(state, actorId)} забирает закрытую карту припасов у ${labelOf(state, targetId)}.`;
+    return `${labelOf(state, actorId)} забирает закрытую карту припасов (цель: ${labelOf(state, targetId)}).`;
   }
   // Fallback if targeted open card was spent during fight (e.g. Flare Gun)
   if (target.hand.length > 0) {
@@ -677,9 +677,9 @@ function executePeacefulOrWonIntent(
     state.rngState = nextRng;
     const [stolen] = target.hand.splice(pickIdx, 1);
     actor.hand.push(stolen);
-    return `${labelOf(state, actorId)} забирает закрытую карту у ${labelOf(state, targetId)} (выбранная открытая карта была потрачена в драке).`;
+    return `${labelOf(state, actorId)} забирает закрытую карту (цель: ${labelOf(state, targetId)}; открытая карта была потрачена в драке).`;
   }
-  return `У ${labelOf(state, targetId)} не осталось карт для ограбления.`;
+  return `У игрока ${labelOf(state, targetId)} не осталось карт для ограбления.`;
 }
 
 function proceedToFightWeaponsOrResolve(
@@ -837,7 +837,7 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
     const [picked] = draft.cards.splice(idx, 1);
     player.hand.push(picked);
     pushLog(next, `📦 ${labelOf(next, playerId)} берёт карту припасов и передаёт оставшиеся дальше.`);
-    pushEvent(next, { kind: 'toast', actorId: playerId, text: `${labelOf(next, playerId)} выбрал припас` });
+    pushEvent(next, { kind: 'toast', actorId: playerId, text: `${labelOf(next, playerId)} берёт припас` });
 
     if (draft.cards.length === 0 || draft.remainingOrder.length === 0) {
       startDay(next);
@@ -885,8 +885,8 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         next.dayPending = null;
         const msg =
           kept.length === 0
-            ? `${labelOf(next, playerId)} погрёб, но убрал все карты под колоду.`
-            : `${labelOf(next, playerId)} погрёб и оставил на корме ${kept.length} ${kept.length === 1 ? 'карту' : 'карты'} навигации.`;
+            ? `${labelOf(next, playerId)} гребёт и убирает все карты под колоду.`
+            : `${labelOf(next, playerId)} гребёт и оставляет на корме ${kept.length} ${kept.length === 1 ? 'карту' : 'карты'} навигации.`;
         pushLog(next, `🚣 ${msg}`);
         pushEvent(next, { kind: 'toast', actorId: playerId, text: msg });
         advanceDayTurn(next);
@@ -956,10 +956,10 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         pending.pendingAllies.shift();
         if (action.side === 'attacker') {
           pending.attackers.push(playerId);
-          pushLog(next, `🥊 ${labelOf(next, playerId)} встаёт на сторону ${labelOf(next, pending.attackerId)}!`);
+          pushLog(next, `🥊 ${labelOf(next, playerId)} поддерживает нападение (${labelOf(next, pending.attackerId)})!`);
         } else if (action.side === 'defender') {
           pending.defenders.push(playerId);
-          pushLog(next, `🛡️ ${labelOf(next, playerId)} встаёт на защиту ${labelOf(next, pending.defenderId)}!`);
+          pushLog(next, `🛡️ ${labelOf(next, playerId)} поддерживает защиту (${labelOf(next, pending.defenderId)})!`);
         } else {
           pending.neutrals.push(playerId);
           pushLog(next, `👀 ${labelOf(next, playerId)} остаётся в стороне.`);
@@ -1062,7 +1062,7 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
           advanceDayTurn(next);
           return next;
         }
-        pushLog(next, `🪑 ${labelOf(next, playerId)} требует поменяться местами с ${labelOf(next, action.targetId)}.`);
+        pushLog(next, `🪑 ${labelOf(next, playerId)} требует обмена местами (цель: ${labelOf(next, action.targetId)}).`);
         next.dayPending = {
           kind: 'target_response',
           actorId: playerId,
@@ -1116,7 +1116,7 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         const what = action.closed
           ? 'закрытую карту'
           : `карту «${target.open.find((c) => c.id === action.cardId)!.name}»`;
-        pushLog(next, `💰 ${labelOf(next, playerId)} требует ${what} у ${labelOf(next, action.targetId)}.`);
+        pushLog(next, `💰 ${labelOf(next, playerId)} требует ${what} (цель: ${labelOf(next, action.targetId)}).`);
         next.dayPending = {
           kind: 'target_response',
           actorId: playerId,
@@ -1146,8 +1146,8 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         if (revived) target.status = 'conscious';
         next.provisionsDiscard.push(found.card);
         const msg = revived
-          ? `${labelOf(next, playerId)} лечит аптечкой ${labelOf(next, action.targetId)} — персонаж приходит в сознание!`
-          : `${labelOf(next, playerId)} лечит аптечкой ${labelOf(next, action.targetId)} (ран: ${target.wounds}/${strength}).`;
+          ? `${labelOf(next, playerId)} применяет аптечку (${labelOf(next, action.targetId)}) — персонаж приходит в сознание!`
+          : `${labelOf(next, playerId)} применяет аптечку (${labelOf(next, action.targetId)}, ран: ${target.wounds}/${strength}).`;
         pushLog(next, `🩹 ${msg}`);
         pushEvent(next, { kind: 'toast', actorId: playerId, text: msg });
         player.actedToday = true;
@@ -1302,10 +1302,10 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         if (targetId === playerId) {
           pushLog(next, `🛟 ${labelOf(next, playerId)} раскрывает Спасательный круг на лету и остаётся в лодке!`);
         } else {
-          pushLog(next, `🛟 ${labelOf(next, playerId)} бросает Спасательный круг ${labelOf(next, targetId)}!`);
+          pushLog(next, `🛟 ${labelOf(next, playerId)} бросает Спасательный круг — спасён игрок ${labelOf(next, targetId)}!`);
         }
       } else {
-        pushLog(next, `${labelOf(next, playerId)} не стал использовать спасательный круг.`);
+        pushLog(next, `${labelOf(next, playerId)} решает не использовать спасательный круг.`);
       }
       ob.lifebuoyPromptPlayerId = undefined;
       ob.lifebuoyCandidateIds = undefined;
@@ -1368,7 +1368,7 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         const msg =
           action.targetId === playerId
             ? `${labelOf(next, playerId)} выпивает Воду и спасается от жажды.`
-            : `${labelOf(next, playerId)} поит Водой ${labelOf(next, action.targetId)}!`;
+            : `${labelOf(next, playerId)} делится Водой с игроком ${labelOf(next, action.targetId)}!`;
         pushLog(next, `💧 ${msg}`);
         pushEvent(next, { kind: 'toast', actorId: playerId, text: msg });
       } else if (found.card.kind === 'parasol' && found.from === 'open') {
@@ -1380,7 +1380,7 @@ export function apply(state: GameState, action: GameAction, playerId: string): G
         const msg =
           action.targetId === playerId
             ? `${labelOf(next, playerId)} укрывается Зонтиком от жажды.`
-            : `${labelOf(next, playerId)} укрывает Зонтиком ${labelOf(next, action.targetId)}!`;
+            : `${labelOf(next, playerId)} укрывает Зонтиком игрока ${labelOf(next, action.targetId)}!`;
         pushLog(next, `☂️ ${msg}`);
         pushEvent(next, { kind: 'toast', actorId: playerId, text: msg });
       } else {

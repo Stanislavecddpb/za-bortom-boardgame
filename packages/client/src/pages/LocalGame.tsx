@@ -73,6 +73,19 @@ export function LocalGame({
   const [activeSeat, setActiveSeat] = useState<string>('0');
   const [curtainFor, setCurtainFor] = useState<string | null>(null);
 
+  // If hash parameters (n / mode / autoplay) change while already mounted, start fresh!
+  const routeKey = `${numPlayersParam}-${modeParam}-${autoplayDay}`;
+  const prevRouteKeyRef = useRef(routeKey);
+  useEffect(() => {
+    if (prevRouteKeyRef.current !== routeKey) {
+      prevRouteKeyRef.current = routeKey;
+      setSession(createFreshLocal(numPlayersParam, modeParam, autoplayDay));
+      setActiveSeat('0');
+      setCurtainFor(null);
+      setError(null);
+    }
+  }, [routeKey, numPlayersParam, modeParam, autoplayDay]);
+
   // Persist local game automatically
   useEffect(() => {
     try {

@@ -72,14 +72,14 @@ function buildPromptText(state: GameState, viewerId: string | null, waitingFor: 
         if (isMe) {
           return `${labelOf(state, pend.actorId)} хочет ${intentDesc}! Уступите мирно или начните драку.`;
         }
-        return `Ждём ответа ${labelOf(state, pend.targetId)} на требование ${labelOf(state, pend.actorId)}…`;
+        return `Ждём ответа: ${labelOf(state, pend.targetId)} (вызов от ${labelOf(state, pend.actorId)})…`;
       }
       if (pend.kind === 'fight_allies') {
         const cur = pend.pendingAllies[0];
         if (isMe) {
-          return `Драка между ${labelOf(state, pend.attackerId)} и ${labelOf(state, pend.defenderId)}! Поддержите сторону или останьтесь в стороне.`;
+          return `Драка: ${labelOf(state, pend.attackerId)} против ${labelOf(state, pend.defenderId)}! Поддержите сторону или останьтесь в стороне.`;
         }
-        return `Драка! Ждём, чью сторону примет ${labelOf(state, cur)}…`;
+        return `Драка! Ждём решения союзника: ${labelOf(state, cur)}…`;
       }
       if (pend.kind === 'fight_weapons') {
         const cur = pend.pendingWeapons[0];
@@ -114,14 +114,14 @@ function buildPromptText(state: GameState, viewerId: string | null, waitingFor: 
       if (isMe) {
         return 'Человек за бортом! Использовать Спасательный круг (раскрыть или бросить другому)?';
       }
-      return `Человек за бортом! Ждём решения ${labelOf(state, ob.lifebuoyPromptPlayerId)} о Спасательном круге…`;
+      return `Человек за бортом! Ждём решения по Спасательному кругу: ${labelOf(state, ob.lifebuoyPromptPlayerId)}…`;
     }
     if (ob.stage === 'chum' && ob.chumPromptOrder.length > 0) {
       const cur = ob.chumPromptOrder[0];
       if (isMe) {
         return 'Люди в воде! Вылить Приманку для акул, чтобы каждый за бортом получил +1 ранение?';
       }
-      return `Люди в воде! Ждём решения ${labelOf(state, cur)} о Приманке для акул…`;
+      return `Люди в воде! Ждём решения по Приманке: ${labelOf(state, cur)}…`;
     }
   }
 

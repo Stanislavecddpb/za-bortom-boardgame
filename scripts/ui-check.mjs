@@ -170,6 +170,22 @@ try {
     await new Promise((r) => setTimeout(r, 150));
     await page.screenshot({ path: join(shotsDir, 'midgame.png') });
 
+    // Hover over a hand card -> verify floating portal preview (.card-preview-portal) appears unclipped!
+    const handImg = await page.$('.hand-card-btn img');
+    if (handImg) {
+      await handImg.hover();
+      await new Promise((r) => setTimeout(r, 150));
+      const portalOk = await page.evaluate(() => {
+        const el = document.querySelector('.card-preview-portal');
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 180 && r.height > 260 && r.top >= 0 && r.left >= 0 && r.right <= window.innerWidth && r.bottom <= window.innerHeight;
+      });
+      check('Наведение на карту увеличивает её поверх стола (как в Анк-Морпорке)', portalOk);
+      await page.screenshot({ path: join(shotsDir, 'hover.png') });
+      await page.mouse.move(10, 10);
+    }
+
     // Wheel zoom + double-click fit-all
     const pctBefore = await page.$eval('.zoom-pct', (el) => el.textContent);
     const box = await page.$eval('.board-wrap', (el) => {

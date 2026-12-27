@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CHARACTERS, type ClientView, type ProvisionCard } from '@zb/engine';
 import { BACKS, BOAT_ART, charCardImg, provisionImg, TOKENS } from '../assets';
 import type { LightboxItem } from './CardLightbox';
+import { ZoomImg } from './ZoomImg';
 
 export type BoardMode =
   | { kind: 'idle' }
@@ -49,7 +50,7 @@ export function BoatBoard({
   const [cam, setCam] = useState({ x: 0, y: 0, scale: 1 });
   const camRef = useRef(cam);
   camRef.current = cam;
-  const initialized = useRef(false);
+  const userMovedRef = useRef(false);
 
   const dragRef = useRef<{
     pointerId: number;
@@ -62,7 +63,8 @@ export function BoatBoard({
   const suppressClickRef = useRef(false);
   const inspectTimerRef = useRef<number | null>(null);
 
-  const fitBoard = useCallback(() => {
+  const fitBoard = useCallback((resetUser = false) => {
+    if (resetUser) userMovedRef.current = false;
     if (inspectTimerRef.current !== null) {
       window.clearTimeout(inspectTimerRef.current);
       inspectTimerRef.current = null;
@@ -81,15 +83,14 @@ export function BoatBoard({
   }, []);
 
   useEffect(() => {
-    if (!initialized.current) {
-      initialized.current = true;
-      fitBoard();
-    }
-    const onResize = () => {
-      // Only auto-fit if container was resized drastically (keep user zoom on normal updates)
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    fitBoard();
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (!userMovedRef.current) fitBoard();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, [fitBoard]);
 
   // Wheel-to-cursor zoom with passive: false!
@@ -98,6 +99,7 @@ export function BoatBoard({
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      userMovedRef.current = true;
       const rect = el.getBoundingClientRect();
       const mx = e.clientX - rect.left;
       const my = e.clientY - rect.top;
@@ -119,6 +121,7 @@ export function BoatBoard({
   const zoomBy = (factor: number) => {
     const el = wrapRef.current;
     if (!el) return;
+    userMovedRef.current = true;
     const rect = el.getBoundingClientRect();
     const cx = rect.width / 2;
     const cy = rect.height / 2;
@@ -149,6 +152,7 @@ export function BoatBoard({
     const dy = e.clientY - d.startY;
     if (!d.moved && Math.hypot(dx, dy) > 6) {
       d.moved = true;
+      userMovedRef.current = true;
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     }
     if (d.moved) {
@@ -223,7 +227,7 @@ export function BoatBoard({
       onPointerCancel={onPointerUp}
       onDoubleClick={(e) => {
         if ((e.target as HTMLElement).closest('button')) return;
-        fitBoard();
+        fitBoard(true);
       }}
     >
       {/* Animated ocean background layer */}
@@ -238,7 +242,7 @@ export function BoatBoard({
         <button className="btn small ghost" onClick={() => zoomBy(1.18)} title="Увеличить">
           +
         </button>
-        <button className="btn small ghost" onClick={fitBoard} title="Показать всю шлюпку">
+        <button className="btn small ghost" onClick={() => fitBoard(true)} title="Показать всю шлюпку">
           Всё поле
         </button>
       </div>
@@ -419,7 +423,16 @@ export function BoatBoard({
                       }}
                       title={`${card.name} — ${card.description}`}
                     >
-                      <img src={provisionImg(card)} alt={card.name} draggable={false} />
+                      <ZoomImg
+                        src={provisionImg(card)}
+                        alt={card.name}
+                        draggable={false}
+                        caption={{
+                          title: card.name,
+                          subtitle: `Открытый припас (${p.name} · ${def.name})`,
+                          text: card.description,
+                        }}
+                      />
                     </button>
                   );
                 })}
@@ -452,11 +465,16 @@ export function BoatBoard({
                 )}
 
                 <div className="bench-card-frame">
-                  <img
+                  <ZoomImg
                     className="bench-char-img"
                     src={charCardImg(p.character)}
                     alt={def.name}
                     draggable={false}
+                    caption={{
+                      title: `${def.name} (${p.name})`,
+                      subtitle: `Сила ${def.strength} · Выживание ${def.survivalBonus} · Ран ${p.wounds}/${def.strength}`,
+                      text: `${def.abilityTitle}. ${def.abilityText}`,
+                    }}
                   />
                   {p.status === 'unconscious' && (
                     <div className="bench-status-overlay unconscious">

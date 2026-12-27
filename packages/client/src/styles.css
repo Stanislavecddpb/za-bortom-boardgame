@@ -952,7 +952,8 @@ h3,
 }
 
 .mini-open-card:hover {
-  transform: translateY(-10px) scale(1.28);
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 0 2.5px var(--brass-bright), 0 6px 16px rgba(0, 0, 0, 0.55);
   z-index: 12;
 }
 
@@ -1128,19 +1129,18 @@ h3,
 .bench-wounds {
   position: absolute;
   left: -8px;
-  top: 46px;
+  top: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: -10px;
   z-index: 4;
 }
 
 .token-wound {
-  width: 28px;
-  height: 38px;
+  width: 26px;
+  height: 35px;
   object-fit: contain;
-  margin-top: -16px;
+  margin-top: -19px;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
 }
 
@@ -1149,7 +1149,7 @@ h3,
 }
 
 .wound-counter {
-  margin-top: 2px;
+  margin-top: 4px;
   background: var(--crimson);
   color: #fff;
   font-size: 11px;
@@ -1157,6 +1157,8 @@ h3,
   padding: 1px 6px;
   border-radius: 999px;
   border: 1.5px solid #ffd4cf;
+  position: relative;
+  z-index: 2;
 }
 
 .bench-fatigue {
@@ -1212,14 +1214,15 @@ h3,
 .closed-hand-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 3px 8px;
   border-radius: 8px;
   background: rgba(11, 36, 49, 0.85);
   border: 1.5px solid rgba(156, 224, 236, 0.45);
   color: var(--paper);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .closed-hand-pill:disabled {
@@ -1292,8 +1295,8 @@ h3,
   background: linear-gradient(180deg, rgba(243, 232, 206, 0.98), rgba(226, 208, 168, 0.98));
   border-top: 2px solid var(--brass);
   box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.35);
-  min-height: 152px;
-  max-height: 186px;
+  min-height: 162px;
+  max-height: 198px;
   flex-shrink: 0;
 }
 
@@ -1347,8 +1350,9 @@ h3,
 }
 
 .secret-mini:hover {
-  transform: translateY(-10px) scale(1.12);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  transform: translateY(-4px);
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 0 2px var(--brass-bright), 0 6px 16px rgba(0, 0, 0, 0.45);
   z-index: 6;
 }
 
@@ -1364,11 +1368,11 @@ h3,
 
 .hand-strip {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   overflow-x: auto;
-  overflow-y: visible;
-  padding: 6px 4px 2px;
-  align-items: flex-end;
+  overflow-y: hidden;
+  padding: 4px 4px 2px;
+  align-items: flex-start;
   flex: 1;
 }
 
@@ -1382,9 +1386,11 @@ h3,
 .hand-card-wrap {
   position: relative;
   flex-shrink: 0;
+  width: 84px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 4px;
 }
 
 .hand-card-btn {
@@ -1392,11 +1398,11 @@ h3,
   border: 1.5px solid var(--wood);
   border-radius: 8px;
   background: none;
-  width: 82px;
-  height: 115px;
+  width: 78px;
+  height: 109px;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .hand-card-btn img {
@@ -1407,26 +1413,82 @@ h3,
 }
 
 .hand-card-wrap:hover .hand-card-btn {
-  transform: translateY(-14px) scale(1.16);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-  z-index: 10;
+  border-color: var(--brass);
+  box-shadow: 0 0 0 2.5px var(--brass-bright), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* === Ankh-Morpork-style Floating Card Preview Portal === */
+.card-preview-portal {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: preview-in 0.14s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+
+.card-preview-img {
+  display: block;
+  border-radius: 14px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(242, 207, 126, 0.8);
+  object-fit: cover;
+}
+
+.card-preview-caption {
+  background: linear-gradient(165deg, rgba(248, 239, 214, 0.98), rgba(232, 215, 178, 0.97));
+  border: 2px solid var(--brass);
+  border-radius: 10px;
+  padding: 7px 10px;
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.card-preview-caption b {
+  font-family: 'AlegreyaSC', serif;
+  font-size: 14px;
+  display: block;
+}
+
+.card-preview-sub {
+  color: var(--emerald);
+  font-weight: 700;
+  font-size: 12px;
+  margin-top: 1px;
+}
+
+.card-preview-caption p {
+  margin: 3px 0 0;
+  color: var(--ink-soft);
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .hand-card-act {
-  position: absolute;
-  bottom: 3px;
-  left: 50%;
-  transform: translateX(-50%);
+  width: 100%;
   white-space: nowrap;
-  z-index: 11;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: var(--emerald);
   color: #fff;
-  border: 1.5px solid #e6f9f0;
-  border-radius: 999px;
-  padding: 2px 7px;
+  border: 1.5px solid #134a31;
+  border-radius: 6px;
+  padding: 2px 4px;
   font-size: 11px;
   font-weight: 700;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .hand-card-act:hover {
@@ -1905,6 +1967,20 @@ h3,
   height: 44px;
 }
 
+.nav-bottom-title {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 28, 33, 0.8);
+  color: var(--paper);
+  font-family: 'AlegreyaSC', serif;
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 /* =========================================================
    MODALS (Interrupts, Rules, Memo, Lightbox, GameOver)
    ========================================================= */
@@ -1953,7 +2029,60 @@ h3,
 .interrupt-box {
   min-width: min(560px, 92vw);
   max-width: min(1060px, 96vw);
-  padding-top: 40px;
+  max-height: 92vh;
+  padding: 14px 18px 16px;
+  overflow: hidden;
+}
+
+.interrupt-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid rgba(84, 51, 26, 0.2);
+}
+
+.modal-actor-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--paper-card);
+  border: 1.5px solid rgba(84, 51, 26, 0.25);
+  border-left-width: 5px;
+  border-radius: 8px;
+  padding: 4px 10px 4px 6px;
+}
+
+.modal-actor-banner img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--wood);
+}
+
+.modal-actor-label {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-soft);
+  line-height: 1.05;
+}
+
+.modal-actor-hp {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--crimson);
+  margin-left: 6px;
+}
+
+.interrupt-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+  padding: 4px 2px;
 }
 
 .interrupt-content {
@@ -2035,12 +2164,56 @@ h3,
   box-shadow: 0 0 0 3px rgba(168, 46, 36, 0.3);
 }
 
+.pick-card-btn.weapon-pick:hover:not(.selected) {
+  border-color: var(--wood);
+}
+
+.weapon-pick-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(84, 51, 26, 0.14);
+  color: var(--ink-soft);
+}
+
+.weapon-pick-badge.on {
+  background: var(--crimson);
+  color: #fff;
+}
+
+.vs-open-weapons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.weapon-mini-tag {
+  background: var(--wood-dark);
+  color: var(--brass-bright);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+
+.ally-weapons {
+  color: var(--crimson);
+  font-weight: 700;
+}
+
 .nav-pick-row {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
   justify-content: center;
-  padding: 6px;
+  padding: 4px;
+}
+
+.nav-pick-row.compact {
+  gap: 10px;
 }
 
 .nav-pick-item {
@@ -2989,27 +3162,38 @@ h3,
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .my-dock {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     min-height: 0;
-    max-height: 28vh;
+    max-height: 32vh;
     overflow-y: auto;
-    gap: 6px;
+    gap: 8px 10px;
     padding: 6px 8px;
   }
-  .secret-mini {
-    width: 60px;
-    height: 84px;
+  .dock-secrets {
+    grid-column: 1;
+    border: none;
+    padding: 0;
   }
-  .hand-card-btn {
-    width: 64px;
-    height: 90px;
-  }
-  .dock-secrets,
   .dock-actions {
+    grid-column: 2;
     border: none;
     padding: 0;
     max-width: none;
     min-width: 0;
+  }
+  .dock-hand {
+    grid-column: 1 / -1;
+  }
+  .secret-mini {
+    width: 56px;
+    height: 78px;
+  }
+  .hand-card-wrap {
+    width: 72px;
+  }
+  .hand-card-btn {
+    width: 66px;
+    height: 92px;
   }
   .local-home-btn {
     display: none;

@@ -1,10 +1,14 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CHARACTERS, type CharacterId, type NavigationCard } from '@zb/engine';
 import { NAV_ART } from '../assets';
+import { computeCardPreviewPos } from './ZoomImg';
 
 interface NavCardViewProps {
   card: NavigationCard;
   size?: 'sm' | 'md' | 'lg';
   selected?: boolean;
+  hoverZoom?: boolean;
   onClick?: () => void;
   className?: string;
 }
@@ -15,34 +19,14 @@ function formatCharList(list: CharacterId[] | 'all'): string[] {
   return list.map((c) => CHARACTERS[c].name);
 }
 
-/**
- * Authentic Russian Navigation card rendered atop the original Magellan ocean/desert template
- * with original seagull, crossed-seagull, oars, and strongman icons.
- */
-export function NavCardView({ card, size = 'md', selected, onClick, className = '' }: NavCardViewProps) {
+function NavCardFace({ card, size }: { card: NavigationCard; size: 'sm' | 'md' | 'lg' }) {
   const obNames = formatCharList(card.overboard);
   const thNames = formatCharList(card.thirst);
   const obEmpty = card.overboard !== 'all' && card.overboard.length === 0;
   const thEmpty = card.thirst !== 'all' && card.thirst.length === 0;
 
   return (
-    <div
-      className={`nav-card nav-card-${size} ${selected ? 'selected' : ''} ${onClick ? 'clickable' : ''} ${className}`}
-      onClick={onClick}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={
-        onClick
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
-      aria-label={`Карта навигации: ${card.title}`}
-    >
+    <>
       <img className="nav-card-bg" src={NAV_ART.template} alt="" draggable={false} />
       <div className="nav-card-layer">
         <div className="nav-sec nav-sec-overboard">
@@ -101,6 +85,70 @@ export function NavCardView({ card, size = 'md', selected, onClick, className = 
           </div>
         </div>
       </div>
-    </div>
+      {size === 'lg' && card.seagull !== 0 && (
+        <div className="nav-bottom-title">{card.title}</div>
+      )}
+    </>
+  );
+}
+
+/**
+ * Authentic Russian Navigation card rendered atop the original Magellan ocean/desert template
+ * with optional floating hover zoom preview!
+ */
+export function NavCardView({
+  card,
+  size = 'md',
+  selected,
+  hoverZoom = false,
+  onClick,
+  className = '',
+}: NavCardViewProps) {
+  const [previewPos, setPreviewPos] = useState<{ left: number; top: number } | null>(null);
+
+  return (
+    <>
+      <div
+        className={`nav-card nav-card-${size} ${selected ? 'selected' : ''} ${onClick ? 'clickable' : ''} ${className}`}
+        onClick={onClick}
+        onMouseEnter={(e) => {
+          if (hoverZoom && size !== 'lg') {
+            const p = computeCardPreviewPos(e.currentTarget, false);
+            setPreviewPos({ left: p.left, top: p.top });
+          }
+        }}
+        onMouseLeave={() => setPreviewPos(null)}
+        onPointerDown={() => setPreviewPos(null)}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick ? 0 : undefined}
+        onKeyDown={
+          onClick
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onClick();
+                }
+              }
+            : undefined
+        }
+        aria-label={`Карта навигации: ${card.title}`}
+      >
+        <NavCardFace card={card} size={size} />
+      </div>
+
+      {previewPos &&
+        createPortal(
+          <div
+            className="card-preview-portal"
+            style={{ left: previewPos.left, top: previewPos.top }}
+            aria-hidden="true"
+          >
+            <div className="nav-card nav-card-lg">
+              <NavCardFace card={card} size="lg" />
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

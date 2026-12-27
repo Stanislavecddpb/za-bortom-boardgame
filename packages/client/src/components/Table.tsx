@@ -18,6 +18,7 @@ import { GameOverModal } from './GameOverModal';
 import { ManualPanel } from './ManualPanel';
 import { MemoModal } from './MemoModal';
 import { RulesModal } from './RulesModal';
+import { ZoomImg } from './ZoomImg';
 
 interface TableProps {
   view: ClientView;
@@ -61,6 +62,7 @@ export function Table({
   const [rulesOpen, setRulesOpen] = useState(false);
   const [memoOpen, setMemoOpen] = useState(false);
   const [gameOverOpen, setGameOverOpen] = useState(false);
+  const [cinematicActive, setCinematicActive] = useState(false);
   const [muted, setMutedState] = useState(isMuted());
   const [useOars, setUseOars] = useState<string[]>([]);
   const [waitSec, setWaitSec] = useState(0);
@@ -234,8 +236,8 @@ export function Table({
       );
       return anyWounded ? '🩹 Лечить' : null;
     }
-    if (card.kind === 'parasol') return '☂️ Открыть (ход)';
-    if (card.kind === 'flare_gun') return '🎆 Выстрелить!';
+    if (card.kind === 'parasol') return '⛱ Зонтик';
+    if (card.kind === 'flare_gun') return '🎆 Выстрел!';
     if (card.kind === 'compass' || card.kind === 'lifebuoy' || card.isWeapon) return '⬆ Выложить';
     return null;
   };
@@ -289,9 +291,16 @@ export function Table({
           )}
 
           {view.phase === 'gameover' && (
-            <button className="btn small primary" onClick={() => setGameOverOpen(true)}>
-              🏆 Итоги
-            </button>
+            <>
+              <button className="btn small primary" onClick={() => setGameOverOpen(true)}>
+                🏆 Итоги
+              </button>
+              {onNewLocal && (
+                <button className="btn small secondary" onClick={onNewLocal}>
+                  🔄 Новая игра
+                </button>
+              )}
+            </>
           )}
 
           {topBadge && <span className="top-mode-badge">{topBadge}</span>}
@@ -374,9 +383,21 @@ export function Table({
                           : 'Нажмите, чтобы посмотреть Лучшего друга'
                       }
                     >
-                      <img
+                      <ZoomImg
                         src={secretsRevealed ? friendCardImg(myPlayer.friend) : BACKS.friend}
                         alt="Лучший друг"
+                        disabled={!secretsRevealed}
+                        caption={
+                          secretsRevealed
+                            ? {
+                                title: `Лучший друг: ${CHARACTERS[myPlayer.friend].name}`,
+                                subtitle:
+                                  myPlayer.friend === myPlayer.character
+                                    ? `Нарцисс! Двойной бонус за выживание (+${CHARACTERS[myPlayer.friend].survivalBonus * 2})`
+                                    : `+${CHARACTERS[myPlayer.friend].survivalBonus} очков, если выживет`,
+                              }
+                            : undefined
+                        }
                       />
                     </button>
                     <button
@@ -405,9 +426,21 @@ export function Table({
                           : 'Нажмите, чтобы посмотреть Заклятого врага'
                       }
                     >
-                      <img
+                      <ZoomImg
                         src={secretsRevealed ? enemyCardImg(myPlayer.enemy) : BACKS.enemy}
                         alt="Заклятый враг"
+                        disabled={!secretsRevealed}
+                        caption={
+                          secretsRevealed
+                            ? {
+                                title: `Заклятый враг: ${CHARACTERS[myPlayer.enemy].name}`,
+                                subtitle:
+                                  myPlayer.enemy === myPlayer.character
+                                    ? 'Психопат! +3 за каждого мёртвого в лодке (кроме себя и друга)'
+                                    : `+${CHARACTERS[myPlayer.enemy].strength} очков, если погибнет`,
+                              }
+                            : undefined
+                        }
                       />
                     </button>
                   </div>
@@ -451,7 +484,20 @@ export function Table({
                             }
                             title={`${card.name}: ${card.description}`}
                           >
-                            <img src={provisionImg(card)} alt={card.name} draggable={false} />
+                            <ZoomImg
+                              src={provisionImg(card)}
+                              alt={card.name}
+                              draggable={false}
+                              caption={{
+                                title: card.name,
+                                subtitle: card.isTreasure
+                                  ? `Ценность · ${card.points} ${card.points === 1 ? 'очко' : 'очка'}`
+                                  : card.isWeapon
+                                    ? `Оружие · +${card.weaponStrength} к силе`
+                                    : undefined,
+                                text: card.description,
+                              }}
+                            />
                           </button>
                           {actLabel && (
                             <button
@@ -659,13 +705,14 @@ export function Table({
         </div>
       </aside>
 
-      {/* Interrupt Modals */}
-      <ActionModals view={view} onAction={onAction} />
+      {/* Interrupt Modals (paused cleanly while a cinematic animation plays) */}
+      <ActionModals view={view} hidden={cinematicActive} onAction={onAction} />
 
       {/* Epic Ankh-Morpork-style Cinematic Event Show */}
       <CinematicShow
         view={view}
         onFocusPlayers={setEventHighlightIds}
+        onActiveChange={setCinematicActive}
         onLandHoFinished={() => setGameOverOpen(true)}
       />
 
@@ -675,7 +722,7 @@ export function Table({
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
       <GameOverModal
         view={view}
-        open={gameOverOpen}
+        open={gameOverOpen && !cinematicActive}
         onClose={() => setGameOverOpen(false)}
         onNewLocal={onNewLocal}
       />
